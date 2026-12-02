@@ -5,6 +5,8 @@ pipeline {
     environment {
         REGISTRY = "localhost:5001"
         IMAGE_NAME = "abh-app"
+
+        PATH+DOCKER = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"
     }
 
     stages {
@@ -20,13 +22,21 @@ pipeline {
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Verify Docker') {
+            steps {
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
+
+        stage('4. Build & Tag Docker Image') {
             steps {
                 bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('5. Push Image to Registry') {
             steps {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
@@ -36,11 +46,16 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available in the registry."
+            echo "Pipeline succeeded!"
+            echo "Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available in the registry."
         }
 
         failure {
             echo "Pipeline failed. Please check the Jenkins console output."
+        }
+
+        always {
+            echo "Pipeline execution completed."
         }
     }
 }
