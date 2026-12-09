@@ -2,68 +2,70 @@
 pipeline {
     agent any
 
-    environment {
-        REGISTRY = "localhost:5001"
-        IMAGE_NAME = "harshuu"
-    }
-
     stages {
+
         stage('1. Checkout Code') {
             steps {
+                echo 'Checking out source code from GitHub'
                 checkout scm
             }
         }
 
         stage('2. Application Build & Test') {
             steps {
+                echo 'Building Python application'
+
                 bat '"C:\\Users\\sumay\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" app.py'
             }
         }
 
-        
-stage('3. Verify Docker') {
-    steps {
-        bat '''
-        set "PATH=C:\\Users\\sumay\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
-        where docker
-        docker --version
-        docker info
-        '''
-    }
-}
+        stage('3. Verify Docker') {
+            steps {
+                echo 'Checking Docker installation'
 
+                bat '''
+                set "PATH=C:\\Users\\sumay\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+                where docker
+                docker --version
+                docker info
+                '''
+            }
         }
 
         stage('4. Build & Tag Docker Image') {
             steps {
-                withEnv(["PATH+DOCKER=C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"]) {
-                    bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
-                }
+                echo 'Building Docker image'
+
+                bat '''
+                set "PATH=C:\\Users\\sumay\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+                docker build -t jenkins-docker-app .
+                '''
             }
         }
 
-        stage('5. Push Image to Registry') {
+        stage('5. Check Docker Image') {
             steps {
-                withEnv(["PATH+DOCKER=C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"]) {
-                    bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                    bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
-                }
+                echo 'Checking created Docker image'
+
+                bat '''
+                set "PATH=C:\\Users\\sumay\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+                docker images
+                '''
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded!"
-            echo "Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available in the registry."
+            echo 'Jenkins Pipeline Executed Successfully'
         }
 
         failure {
-            echo "Pipeline failed. Please check the Console Output."
+            echo 'Jenkins Pipeline Failed'
         }
 
         always {
-            echo "Pipeline execution completed."
+            echo 'Pipeline execution completed'
         }
     }
 }
