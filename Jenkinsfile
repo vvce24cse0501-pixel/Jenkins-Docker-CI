@@ -20,14 +20,18 @@ pipeline {
             }
         }
 
-        stage('3. Verify Docker') {
-            steps {
-                withEnv(["PATH+DOCKER=C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin"]) {
-                    bat 'where docker'
-                    bat 'docker --version'
-                    bat 'docker info'
-                }
-            }
+        
+stage('3. Verify Docker') {
+    steps {
+        bat '''
+        set "PATH=C:\\Users\\sumay\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+        where docker
+        docker --version
+        docker info
+        '''
+    }
+}
+
         }
 
         stage('4. Build & Tag Docker Image') {
